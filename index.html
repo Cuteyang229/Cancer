@@ -1,0 +1,254 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>肿瘤TNM分期速查</title>
+<style>
+  :root {
+    --bg: #f0f4f8; --card: #ffffff; --border: #dce2ec;
+    --primary: #2563eb; --primary-hover: #1d4ed8; --accent: #0891b2;
+    --text: #1e293b; --text-secondary: #64748b; --tag-bg: #e8f0fe;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif; line-height: 1.6; min-height: 100vh; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 24px 20px 60px; }
+  .header { margin-bottom: 32px; border-bottom: 2px solid var(--primary); padding-bottom: 16px; }
+  .header h1 { font-size: 24px; font-weight: 700; color: var(--text); letter-spacing: 0.5px; }
+  .header p { color: var(--text-secondary); font-size: 14px; margin-top: 4px; }
+  .tab-bar { display: flex; gap: 0; margin-bottom: 28px; flex-wrap: wrap; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; border: 1px solid var(--border); }
+  .tab-btn { flex: 1 0 auto; padding: 12px 6px; text-align: center; font-size: 14px; font-weight: 600; cursor: pointer; border: none; background: transparent; color: var(--text-secondary); transition: all 0.2s; position: relative; }
+  .tab-btn:hover { color: var(--primary); background: var(--tag-bg); }
+  .tab-btn.active { color: var(--primary); background: var(--card); }
+  .tab-btn.active::after { content: ""; position: absolute; bottom: 0; left: 10%; width: 80%; height: 3px; background: var(--primary); border-radius: 3px 3px 0 0; }
+  @media (max-width: 600px) { .tab-btn { flex: 1 1 50%; font-size: 13px; padding: 10px 4px; } .tab-btn:nth-child(3),.tab-btn:nth-child(4) { border-top: 1px solid var(--border); } }
+  .section { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--border); padding: 24px; margin-bottom: 20px; }
+  .section-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .section-title .badge { display: inline-block; background: var(--primary); color: #fff; font-size: 12px; font-weight: 700; padding: 0 8px; border-radius: 4px; line-height: 22px; }
+  .ref-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .ref-table th { background: var(--tag-bg); color: var(--text); font-weight: 600; text-align: left; padding: 10px 14px; border-bottom: 2px solid var(--border); }
+  .ref-table td { padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .ref-table tr:last-child td { border-bottom: none; }
+  .ref-table .cat { font-weight: 700; color: var(--primary); white-space: nowrap; width: 70px; }
+  .stage-table { font-size: 13px; } .stage-table th { font-size: 13px; }
+  .stage-table .stage-label { font-weight: 700; color: var(--accent); }
+  .form-row { margin-bottom: 18px; } .form-row:last-child { margin-bottom: 0; }
+  .form-label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 8px; color: var(--text); }
+  .form-label small { font-weight: 400; color: var(--text-secondary); margin-left: 4px; }
+  select.form-select { width: 100%; padding: 10px 12px; font-size: 14px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--text); appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; cursor: pointer; transition: border-color 0.2s; }
+  select.form-select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+  .selected-desc { font-size: 13px; color: var(--text-secondary); margin-top: 4px; padding-left: 2px; min-height: 20px; }
+  .btn-eval { display: inline-flex; align-items: center; gap: 6px; padding: 10px 28px; font-size: 14px; font-weight: 600; background: var(--primary); color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+  .btn-eval:hover { background: var(--primary-hover); }
+  .result-box { margin-top: 20px; padding: 20px; border-radius: var(--radius); background: #f8fafc; border: 1px solid var(--border); display: none; }
+  .result-box.show { display: block; }
+  .result-stage { font-size: 28px; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+  .result-tnm { font-size: 15px; color: var(--text-secondary); margin-bottom: 12px; }
+  .result-clinical { font-size: 14px; line-height: 1.7; padding: 12px 16px; background: var(--card); border-radius: 6px; border-left: 4px solid var(--accent); color: var(--text); }
+  .result-clinical strong { color: var(--accent); }
+  .result-invalid { padding: 14px 18px; background: #fff3e0; border-radius: 6px; color: #e65100; font-size: 14px; border-left: 4px solid #ff9800; }
+  .toggle-link { font-size: 13px; color: var(--primary); cursor: pointer; user-select: none; display: inline-flex; align-items: center; gap: 4px; }
+  .toggle-link:hover { text-decoration: underline; }
+  .toggle-link .arrow { display: inline-block; transition: transform 0.2s; }
+  .toggle-link .arrow.open { transform: rotate(90deg); }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 720px) { .row-2 { grid-template-columns: 1fr; } .container { padding: 16px 12px 40px; } .section { padding: 16px; } .header h1 { font-size: 20px; } .result-stage { font-size: 22px; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>肿瘤 TNM 分期评估系统</h1>
+    <p>参照 AJCC 第8版分期标准 · 胃癌 / 肝细胞癌 / 宫颈癌 / 乳腺癌</p>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn active" data-cancer="gastric">胃癌 (Gastric)</button>
+    <button class="tab-btn" data-cancer="liver">肝癌 (HCC)</button>
+    <button class="tab-btn" data-cancer="cervical">宫颈癌 (Cervical)</button>
+    <button class="tab-btn" data-cancer="breast">乳腺癌 (Breast)</button>
+  <button class="tab-btn" data-cancer="colorectal">结直肠癌 (Colorectal)</button></div>
+  <div class="section" id="ref-section">
+    <div class="section-title">
+      <span class="badge">参考</span> TNM分期标准
+      <span class="toggle-link" id="toggleRef" style="margin-left:auto;"><span class="arrow open">&#9654;</span> 收起</span>
+    </div>
+    <div id="refContent">
+      <div id="gastricRef"></div>
+      <div id="liverRef" style="display:none;"></div>
+      <div id="cervicalRef" style="display:none;"></div>
+      <div id="breastRef" style="display:none;"></div>
+    <div id="colorectalRef" style="display:none;"></div></div>
+  </div>
+  <div class="section">
+    <div class="section-title"><span class="badge">评估</span>患者分期评估</div>
+    <div class="row-2">
+      <div class="form-row">
+        <label class="form-label">T 分期 <small>— 原发肿瘤浸润深度</small></label>
+        <select class="form-select" id="selT"><option value="">-- 请选择 --</option></select>
+        <div class="selected-desc" id="descT"></div>
+      </div>
+      <div class="form-row">
+        <label class="form-label">N 分期 <small>— 区域淋巴结转移</small></label>
+        <select class="form-select" id="selN"><option value="">-- 请选择 --</option></select>
+        <div class="selected-desc" id="descN"></div>
+      </div>
+    </div>
+    <div class="row-2" style="margin-top:0;">
+      <div class="form-row">
+        <label class="form-label">M 分期 <small>— 远处转移</small></label>
+        <select class="form-select" id="selM"><option value="">-- 请选择 --</option></select>
+        <div class="selected-desc" id="descM"></div>
+      </div>
+      <div class="form-row" style="display:flex;align-items:flex-end;">
+        <button class="btn-eval" id="btnEval">开始评估</button>
+      </div>
+    </div>
+    <div class="result-box" id="resultBox"><div id="resultContent"></div></div>
+  </div>
+  <div style="text-align:center;padding:24px 0 8px;font-size:12px;color:var(--text-secondary);">数据来源：AJCC Cancer Staging Manual, 8th Edition</div>
+</div>
+<script>
+var DATA={};
+var $=function(id){return document.getElementById(id);};
+var selT=$("selT"),selN=$("selN"),selM=$("selM");
+var descT=$("descT"),descN=$("descN"),descM=$("descM");
+var resultBox=$("resultBox"),resultContent=$("resultContent");
+var btnEval=$("btnEval"),refContent=$("refContent"),toggleRef=$("toggleRef");
+var tabBtns=document.querySelectorAll(".tab-btn");
+var currentCancer="gastric";
+DATA.gastric={
+  name:"胃癌（Gastric Cancer）",
+  t:[
+    {v:"Tx",desc:"原发肿瘤无法评估"},
+    {v:"T0",desc:"无原发肿瘤证据"},
+    {v:"Tis",desc:"原位癌 / 上皮内肿瘤",grp:"Tis"},
+    {v:"T1a",desc:"侵犯固有层或黏膜肌层",grp:"T1"},
+    {v:"T1b",desc:"侵犯黏膜下层",grp:"T1"},
+    {v:"T2",desc:"侵犯固有肌层",grp:"T2"},
+    {v:"T3",desc:"穿透浆膜下结缔组织，未侵犯脏腹膜",grp:"T3"},
+    {v:"T4a",desc:"侵犯浆膜（脏腹膜）",grp:"T4a"},
+    {v:"T4b",desc:"侵犯邻近结构",grp:"T4b"}
+  ],
+  n:[
+    {v:"Nx",desc:"区域淋巴结无法评估"},
+    {v:"N0",desc:"无区域淋巴结转移",grp:"N0"},
+    {v:"N1",desc:"1~2枚区域淋巴结转移",grp:"N1"},
+    {v:"N2",desc:"3~6枚区域淋巴结转移",grp:"N2"},
+    {v:"N3a",desc:"7~15枚区域淋巴结转移",grp:"N3a"},
+    {v:"N3b",desc:"≥16枚区域淋巴结转移",grp:"N3b"}
+  ],
+  m:[{v:"M0",desc:"无远处转移",grp:"M0"},{v:"M1",desc:"存在远处转移",grp:"M1"}],
+  stageMap:{
+    "Tis_N0_M0":{stage:"0期",roman:"0"},
+    "T1_N0_M0":{stage:"ⅠA期",roman:"IA"},"T1_N1_M0":{stage:"ⅠB期",roman:"IB"},"T2_N0_M0":{stage:"ⅠB期",roman:"IB"},
+    "T1_N2_M0":{stage:"ⅡA期",roman:"IIA"},"T2_N1_M0":{stage:"ⅡA期",roman:"IIA"},"T3_N0_M0":{stage:"ⅡA期",roman:"IIA"},
+    "T1_N3a_M0":{stage:"ⅡB期",roman:"IIB"},"T2_N2_M0":{stage:"ⅡB期",roman:"IIB"},"T3_N1_M0":{stage:"ⅡB期",roman:"IIB"},"T4a_N0_M0":{stage:"ⅡB期",roman:"IIB"},
+    "T2_N3a_M0":{stage:"ⅢA期",roman:"IIIA"},"T3_N2_M0":{stage:"ⅢA期",roman:"IIIA"},"T4a_N1_M0":{stage:"ⅢA期",roman:"IIIA"},"T4a_N2_M0":{stage:"ⅢA期",roman:"IIIA"},"T4b_N0_M0":{stage:"ⅢA期",roman:"IIIA"},
+    "T1_N3b_M0":{stage:"ⅢB期",roman:"IIIB"},"T2_N3b_M0":{stage:"ⅢB期",roman:"IIIB"},"T3_N3a_M0":{stage:"ⅢB期",roman:"IIIB"},"T4a_N3a_M0":{stage:"ⅢB期",roman:"IIIB"},"T4b_N1_M0":{stage:"ⅢB期",roman:"IIIB"},"T4b_N2_M0":{stage:"ⅢB期",roman:"IIIB"},
+    "T3_N3b_M0":{stage:"ⅢC期",roman:"IIIC"},"T4a_N3b_M0":{stage:"ⅢC期",roman:"IIIC"},"T4b_N3a_M0":{stage:"ⅢC期",roman:"IIIC"},"T4b_N3b_M0":{stage:"ⅢC期",roman:"IIIC"}
+  },
+  clinical:{
+    "0":"内镜下黏膜切除术（EMR/ESD）或根治性手术。术后无需辅助治疗，定期随访。",
+    "IA":"根治性胃切除术（D1或D2淋巴结清扫）。术后通常无需辅助化疗。",
+    "IB":"根治性胃切除术 + D2淋巴结清扫。存在高危因素者可考虑辅助化疗。",
+    "IIA":"围手术期化疗（FLOT方案）+ 根治性D2胃切除术。",
+    "IIB":"围手术期化疗（FLOT方案）+ 根治性D2胃切除术。术后根据TRG及淋巴结状态调整。",
+    "IIIA":"围手术期化疗（FLOT）+ D2胃切除术。术后辅助化疗±放疗。",
+    "IIIB":"围手术期化疗（FLOT）+ D2胃切除术。术后化疗±放疗。建议分子检测。",
+    "IIIC":"围手术期化疗（FLOT）+ D2胃切除术。术后化疗+放疗。建议MDT讨论。",
+    "IV":"姑息性全身治疗：化疗、靶向（HER2阳性）、免疫（PD-L1 CPS≥5）、CLDN18.2靶向。建议HER2/PD-L1/CLDN18.2/MSI/dMMR检测。"
+  },
+  stageList:[
+    ["0期","Tis","N0","M0"],["ⅠA期","T1","N0","M0"],["ⅠB期","T1","N1","M0"],["ⅠB期","T2","N0","M0"],
+    ["ⅡA期","T1","N2","M0"],["ⅡA期","T2","N1","M0"],["ⅡA期","T3","N0","M0"],
+    ["ⅡB期","T1","N3a","M0"],["ⅡB期","T2","N2","M0"],["ⅡB期","T3","N1","M0"],["ⅡB期","T4a","N0","M0"],
+    ["ⅢA期","T2","N3a","M0"],["ⅢA期","T3","N2","M0"],["ⅢA期","T4a","N1","M0"],["ⅢA期","T4a","N2","M0"],["ⅢA期","T4b","N0","M0"],
+    ["ⅢB期","T1","N3b","M0"],["ⅢB期","T2","N3b","M0"],["ⅢB期","T3","N3a","M0"],["ⅢB期","T4a","N3a","M0"],["ⅢB期","T4b","N1","M0"],["ⅢB期","T4b","N2","M0"],
+    ["ⅢC期","T3","N3b","M0"],["ⅢC期","T4a","N3b","M0"],["ⅢC期","T4b","N3a","M0"],["ⅢC期","T4b","N3b","M0"],
+    ["Ⅳ期","任何T","任何N","M1"]
+  ]
+};
+DATA.liver={
+  name:"肝癌（HCC）",
+  t:[{v:"Tx",desc:"原发肿瘤无法评估"},{v:"T0",desc:"无原发肿瘤证据"},{v:"T1a",desc:"单发肿瘤，最大径≤2cm",grp:"T1a"},{v:"T1b",desc:"单发肿瘤，最大径>2cm，无血管侵犯",grp:"T1b"},{v:"T2",desc:"单发伴血管侵犯；或多发≤5cm",grp:"T2"},{v:"T3",desc:"多发肿瘤，最大径>5cm",grp:"T3"},{v:"T4",desc:"侵犯门静脉/肝静脉主干，或直接侵犯邻近器官，或穿透脏腹膜",grp:"T4"}],
+  n:[{v:"Nx",desc:"区域淋巴结无法评估"},{v:"N0",desc:"无区域淋巴结转移",grp:"N0"},{v:"N1",desc:"区域淋巴结转移",grp:"N1"}],
+  m:[{v:"M0",desc:"无远处转移",grp:"M0"},{v:"M1",desc:"远处转移（腹膜种植/远处淋巴结/血行转移）",grp:"M1"}],
+  stageMap:{"T1a_N0_M0":{stage:"ⅠA期",roman:"IA"},"T1b_N0_M0":{stage:"ⅠB期",roman:"IB"},"T2_N0_M0":{stage:"Ⅱ期",roman:"II"},"T3_N0_M0":{stage:"ⅢA期",roman:"IIIA"},"T4_N0_M0":{stage:"ⅢB期",roman:"IIIB"}},
+  clinical:{"IA":"手术切除或射频/微波消融。符合米兰标准者可考虑肝移植。","IB":"手术切除或消融。符合米兰标准者优先肝移植。术后辅助TACE。","II":"手术切除+术后TACE；或TACE+消融。不可切除者行TACE±全身治疗。","IIIA":"TACE为一线局部治疗。合并门静脉癌栓者行TACE+放疗或全身治疗。","IIIB":"TACE或TACE联合放疗。全身治疗（靶向+免疫）可作为降期或联合方案。","IVA":"全身治疗：阿替利珠单抗+贝伐珠单抗（T+A）一线首选；仑伐替尼或索拉非尼替代。二线：瑞戈非尼、雷莫西尤单抗、纳武利尤单抗+伊匹木单抗。","IVB":"全身治疗同IVA期。局部治疗用于缓解症状。以延长生存期、改善生活质量为目标。"},
+  stageList:[["ⅠA期","T1a","N0","M0"],["ⅠB期","T1b","N0","M0"],["Ⅱ期","T2","N0","M0"],["ⅢA期","T3","N0","M0"],["ⅢB期","T4","N0","M0"],["ⅣA期","任何T","N1","M0"],["ⅣB期","任何T","任何N","M1"]]
+};
+DATA.cervical={
+  name:"宫颈癌（Cervical Cancer）",
+  t:[{v:"Tx",desc:"原发肿瘤无法评估"},{v:"T1a1",desc:"镜下浸润癌，间质浸润深度≤3.0mm",grp:"T1a1"},{v:"T1a2",desc:"镜下浸润癌，间质浸润深度>3.0mm且≤5.0mm",grp:"T1a2"},{v:"T1b1",desc:"临床可见病灶局限于宫颈，最大径≤4.0cm",grp:"T1b1"},{v:"T1b2",desc:"临床可见病灶局限于宫颈，最大径>4.0cm",grp:"T1b2"},{v:"T2a1",desc:"侵犯阴道上2/3，无宫旁浸润，病灶≤4.0cm",grp:"T2a1"},{v:"T2a2",desc:"侵犯阴道上2/3，无宫旁浸润，病灶>4.0cm",grp:"T2a2"},{v:"T2b",desc:"宫旁浸润，未达盆壁",grp:"T2b"},{v:"T3a",desc:"侵犯阴道下1/3，未达盆壁",grp:"T3a"},{v:"T3b",desc:"侵犯盆壁，和/或肾积水或无功能肾",grp:"T3b"},{v:"T4",desc:"侵犯膀胱黏膜或直肠黏膜，或超出真骨盆",grp:"T4"}],
+  n:[{v:"Nx",desc:"区域淋巴结无法评估"},{v:"N0",desc:"无区域淋巴结转移",grp:"N0"},{v:"N0(i+)",desc:"仅有孤立肿瘤细胞（≤0.2mm）",grp:"N0"},{v:"N1",desc:"盆腔淋巴结转移",grp:"N1"},{v:"N2",desc:"腹主动脉旁淋巴结转移",grp:"N2"}],
+  m:[{v:"M0",desc:"无远处转移",grp:"M0"},{v:"M1",desc:"远处转移（包括腹主动脉旁以外的远处转移）",grp:"M1"}],
+  stageMap:{"T1a1_N0_M0":{stage:"ⅠA1期",roman:"IA1"},"T1a2_N0_M0":{stage:"ⅠA2期",roman:"IA2"},"T1b1_N0_M0":{stage:"ⅠB1期",roman:"IB1"},"T1b2_N0_M0":{stage:"ⅠB2期",roman:"IB2"},"T2a1_N0_M0":{stage:"ⅡA1期",roman:"IIA1"},"T2a2_N0_M0":{stage:"ⅡA2期",roman:"IIA2"},"T2b_N0_M0":{stage:"ⅡB期",roman:"IIB"},"T3a_N0_M0":{stage:"ⅢA期",roman:"IIIA"},"T3b_N0_M0":{stage:"ⅢB期",roman:"IIIB"}},
+  clinical:{"IA1":"宫颈锥切术（LEEP/冷刀锥切）。无生育要求者行筋膜外全子宫切除术。","IA2":"改良广泛性子宫切除术+盆腔淋巴结清扫；或锥切+盆腔淋巴结清扫（保留生育功能）。","IB1":"广泛性子宫切除术+盆腔淋巴结清扫±腹主动脉旁淋巴结取样。或同步放化疗。","IB2":"同步放化疗（首选）；或广泛性子宫切除术+盆腔淋巴结清扫。","IIA1":"广泛性子宫切除术+盆腔淋巴结清扫。或同步放化疗。","IIA2":"同步放化疗（首选）。或广泛性子宫切除术。","IIB":"同步放化疗（根治性盆腔放疗+含铂同期化疗）。","IIIA":"同步放化疗。","IIIB":"同步放化疗（盆腔延伸野放疗+含铂化疗）。","IIIC1":"同步放化疗（延伸野放疗至腹主动脉旁+含铂化疗）。","IIIC2":"同步放化疗（延伸野放疗包括腹主动脉旁+含铂化疗）。","IVA":"同步放化疗±盆腔廓清术（选择性病例）。","IVB":"姑息性全身化疗（含铂方案）±贝伐珠单抗。PD-L1阳性者使用帕博利珠单抗。"},
+  stageList:[["ⅠA1期","T1a1","N0","M0"],["ⅠA2期","T1a2","N0","M0"],["ⅠB1期","T1b1","N0","M0"],["ⅠB2期","T1b2","N0","M0"],["ⅡA1期","T2a1","N0","M0"],["ⅡA2期","T2a2","N0","M0"],["ⅡB期","T2b","N0","M0"],["ⅢA期","T3a","N0","M0"],["ⅢB期","T3b","N0","M0"],["ⅢC1期","任何T","N1（盆腔）","M0"],["ⅢC2期","任何T","N2（腹主动脉旁）","M0"],["ⅣA期","T4","任何N","M0"],["ⅣB期","任何T","任何N","M1"]]
+};
+DATA.colorectal={
+  name:"结直肠癌（Colorectal Cancer）",
+  t:[{v:"Tx",desc:"原发肿瘤无法评估"},{v:"T0",desc:"无原发肿瘤证据"},{v:"Tis",desc:"原位癌（黏膜内癌）",grp:"Tis"},{v:"T1",desc:"侵犯黏膜下层",grp:"T1"},{v:"T2",desc:"侵犯固有肌层",grp:"T2"},{v:"T3",desc:"穿透固有肌层进入浆膜下或结直肠周围组织",grp:"T3"},{v:"T4a",desc:"穿透脏腹膜",grp:"T4a"},{v:"T4b",desc:"直接侵犯或粘连于其他器官或结构",grp:"T4b"}],
+  n:[{v:"Nx",desc:"区域淋巴结无法评估"},{v:"N0",desc:"无区域淋巴结转移",grp:"N0"},{v:"N1",desc:"1~3枚区域淋巴结转移",grp:"N1"},{v:"N2a",desc:"4~6枚区域淋巴结转移",grp:"N2a"},{v:"N2b",desc:"≥7枚区域淋巴结转移",grp:"N2b"}],
+  m:[{v:"M0",desc:"无远处转移",grp:"M0"},{v:"M1a",desc:"转移局限于单个器官或部位",grp:"M1a"},{v:"M1b",desc:"转移超过一个器官/部位或腹膜",grp:"M1b"},{v:"M1c",desc:"腹腔种植转移",grp:"M1c"}],
+  stageMap:{
+    "Tis_N0_M0":{stage:"0期",roman:"0"},"T1_N0_M0":{stage:"Ⅰ期",roman:"I"},"T2_N0_M0":{stage:"Ⅰ期",roman:"I"},
+    "T3_N0_M0":{stage:"ⅡA期",roman:"IIA"},"T4a_N0_M0":{stage:"ⅡB期",roman:"IIB"},"T4b_N0_M0":{stage:"ⅡC期",roman:"IIC"},
+    "T1_N1_M0":{stage:"ⅢA期",roman:"IIIA"},"T2_N1_M0":{stage:"ⅢA期",roman:"IIIA"},"T1_N2a_M0":{stage:"ⅢA期",roman:"IIIA"},
+    "T3_N1_M0":{stage:"ⅢB期",roman:"IIIB"},"T4a_N1_M0":{stage:"ⅢB期",roman:"IIIB"},"T2_N2a_M0":{stage:"ⅢB期",roman:"IIIB"},"T3_N2a_M0":{stage:"ⅢB期",roman:"IIIB"},"T1_N2b_M0":{stage:"ⅢB期",roman:"IIIB"},"T2_N2b_M0":{stage:"ⅢB期",roman:"IIIB"},
+    "T4a_N2a_M0":{stage:"ⅢC期",roman:"IIIC"},"T3_N2b_M0":{stage:"ⅢC期",roman:"IIIC"},"T4a_N2b_M0":{stage:"ⅢC期",roman:"IIIC"},"T4b_N1_M0":{stage:"ⅢC期",roman:"IIIC"},"T4b_N2a_M0":{stage:"ⅢC期",roman:"IIIC"},"T4b_N2b_M0":{stage:"ⅢC期",roman:"IIIC"}
+  },
+  clinical:{
+    "0":"内镜下息肉切除术或局部切除。无需辅助治疗。",
+    "I":"根治性手术切除+区域淋巴结清扫。T2高危因素者考虑辅助化疗。",
+    "IIA":"根治性手术+区域淋巴结清扫。低危观察；高危（T4、穿孔、低分化）考虑辅助化疗（FOLFOX/CAPOX）。",
+    "IIB":"根治性手术+区域淋巴结清扫+辅助化疗。",
+    "IIC":"根治性手术+区域淋巴结清扫+辅助化疗。",
+    "IIIA":"根治性手术+区域淋巴结清扫+辅助化疗（FOLFOX/CAPOX）。",
+    "IIIB":"根治性手术+区域淋巴结清扫+辅助化疗。高危者考虑化疗联合靶向。",
+    "IIIC":"根治性手术+区域淋巴结清扫+辅助化疗（FOLFOX/CAPOX）。建议检测MSI/dMMR。",
+    "IVA":"可切除转移灶：手术+围手术期化疗。不可切除：全身化疗±靶向（抗EGFR/RASwt；抗VEGF）。",
+    "IVB":"全身化疗±靶向±免疫。评估局部治疗（TACE、消融、放疗）。",
+    "IVC":"全身化疗±靶向±免疫（MSI-H/dMMR者帕博利珠单抗）。姑息减症治疗。"
+  },
+  stageList:[
+    ["0期","Tis","N0","M0"],["Ⅰ期","T1~T2","N0","M0"],
+    ["ⅡA期","T3","N0","M0"],["ⅡB期","T4a","N0","M0"],["ⅡC期","T4b","N0","M0"],
+    ["ⅢA期","T1~T2","N1","M0"],["ⅢA期","T1","N2a","M0"],
+    ["ⅢB期","T3~T4a","N1","M0"],["ⅢB期","T2~T3","N2a","M0"],["ⅢB期","T1~T2","N2b","M0"],
+    ["ⅢC期","T4a","N2a","M0"],["ⅢC期","T3~T4a","N2b","M0"],["ⅢC期","T4b","N1~N2","M0"],
+    ["ⅣA期","任何T","任何N","M1a"],["ⅣB期","任何T","任何N","M1b"],["ⅣC期","任何T","任何N","M1c"]
+  ]
+};
+DATA.breast={
+  name:"乳腺癌（Breast Cancer）",
+  t:[{v:"Tx",desc:"原发肿瘤无法评估"},{v:"T0",desc:"无原发肿瘤证据"},{v:"Tis",desc:"原位癌（DCIS/LCIS/Paget病）",grp:"Tis"},{v:"T1mi",desc:"微浸润，最大径≤1mm",grp:"T1"},{v:"T1a",desc:"最大径>1mm且≤5mm",grp:"T1"},{v:"T1b",desc:"最大径>5mm且≤10mm",grp:"T1"},{v:"T1c",desc:"最大径>10mm且≤20mm",grp:"T1"},{v:"T2",desc:"最大径>20mm且≤50mm",grp:"T2"},{v:"T3",desc:"最大径>50mm",grp:"T3"},{v:"T4a",desc:"侵犯胸壁（不含单纯胸大肌粘连）",grp:"T4"},{v:"T4b",desc:"皮肤水肿（橘皮征）/溃疡/卫星结节",grp:"T4"},{v:"T4c",desc:"T4a+T4b",grp:"T4"},{v:"T4d",desc:"炎性乳腺癌",grp:"T4"}],
+  n:[{v:"Nx",desc:"区域淋巴结无法评估"},{v:"N0",desc:"无区域淋巴结转移",grp:"N0"},{v:"N0(i+)",desc:"仅有孤立肿瘤细胞（≤0.2mm）",grp:"N0"},{v:"N1mi",desc:"微转移（>0.2mm且≤2mm）",grp:"N1mi"},{v:"N1",desc:"1~3枚同侧腋窝淋巴结转移",grp:"N1"},{v:"N2a",desc:"4~9枚同侧腋窝淋巴结转移（固定/融合）",grp:"N2"},{v:"N2b",desc:"同侧内乳淋巴结转移（临床发现，无腋窝转移）",grp:"N2"},{v:"N3a",desc:"同侧锁骨下淋巴结转移",grp:"N3"},{v:"N3b",desc:"同侧内乳+腋窝淋巴结转移",grp:"N3"},{v:"N3c",desc:"同侧锁骨上淋巴结转移",grp:"N3"}],
+  m:[{v:"M0",desc:"无远处转移",grp:"M0"},{v:"M1",desc:"远处转移",grp:"M1"}],
+  stageMap:{"Tis_N0_M0":{stage:"0期",roman:"0"},"T1_N0_M0":{stage:"ⅠA期",roman:"IA"},"T1_N1mi_M0":{stage:"ⅠB期",roman:"IB"},"T1_N1_M0":{stage:"ⅡA期",roman:"IIA"},"T2_N0_M0":{stage:"ⅡA期",roman:"IIA"},"T2_N1_M0":{stage:"ⅡB期",roman:"IIB"},"T3_N0_M0":{stage:"ⅡB期",roman:"IIB"},"T2_N2_M0":{stage:"ⅢA期",roman:"IIIA"},"T3_N1_M0":{stage:"ⅢA期",roman:"IIIA"},"T3_N2_M0":{stage:"ⅢA期",roman:"IIIA"},"T4_N0_M0":{stage:"ⅢB期",roman:"IIIB"},"T4_N1_M0":{stage:"ⅢB期",roman:"IIIB"},"T4_N2_M0":{stage:"ⅢB期",roman:"IIIB"},"T1_N3_M0":{stage:"ⅢC期",roman:"IIIC"},"T2_N3_M0":{stage:"ⅢC期",roman:"IIIC"},"T3_N3_M0":{stage:"ⅢC期",roman:"IIIC"},"T4_N3_M0":{stage:"ⅢC期",roman:"IIIC"}},
+  clinical:{"0":"全乳切除术或保乳手术+前哨淋巴结活检。DCIS无需辅助化疗，根据ER/PR考虑内分泌治疗。","IA":"保乳手术+前哨淋巴结活检+术后全乳放疗；或全乳切除术±前哨淋巴结活检。根据受体及HER2决定辅助治疗。","IB":"同IA期。根据微转移负荷及分子分型决策辅助化疗。","IIA":"手术（保乳/全切）+腋窝淋巴结清扫±术后放疗。辅助化疗依据分子分型。","IIB":"新辅助化疗±靶向（HER2+）后手术；或直接手术+辅助化疗±放疗。","IIIA":"新辅助化疗±靶向（HER2+）+手术+术后放疗。根据残余肿瘤负荷调整。","IIIB":"新辅助化疗±靶向+改良根治术+术后胸壁放疗。需全面分子检测。","IIIC":"新辅助化疗±靶向+手术+区域淋巴结放疗。高危者考虑T-DM1或卡培他滨。","IV":"姑息性全身治疗：根据HR/HER2选择内分泌、靶向、化疗、免疫。HER2-low可考虑ADC药物。"},
+  stageList:[["0期","Tis","N0","M0"],["ⅠA期","T1","N0","M0"],["ⅠB期","T1","N1mi","M0"],["ⅡA期","T0~T1","N1","M0"],["ⅡA期","T2","N0","M0"],["ⅡB期","T2","N1","M0"],["ⅡB期","T3","N0","M0"],["ⅢA期","T0~T2","N2","M0"],["ⅢA期","T3","N1~N2","M0"],["ⅢB期","T4","N0~N2","M0"],["ⅢC期","任何T","N3","M0"],["Ⅳ期","任何T","任何N","M1"]]
+};
+function populateSelect(sel,opts){sel.innerHTML='<option value="">-- 请选择 --</option>';opts.forEach(function(o){var opt=document.createElement("option");opt.value=o.v;opt.textContent=o.v+" — "+o.desc;sel.appendChild(opt);});}
+function getOption(arr,v){return v?arr.find(function(o){return o.v===v})||null:null;}
+function updateDesc(sel,el,arr){var o=getOption(arr,sel.value);el.textContent=o?o.desc:"";}
+function buildTNMTables(d){var cats=[{id:"T",rows:d.t},{id:"N",rows:d.n},{id:"M",rows:d.m}],html="";cats.forEach(function(c){html+='<table class="ref-table" style="margin-bottom:12px;"><thead><tr><th style="width:70px;">'+c.id+'</th><th>定义</th></tr></thead><tbody>';c.rows.forEach(function(r){html+='<tr><td class="cat">'+r.v+'</td><td class="desc">'+r.desc+'</td></tr>';});html+="</tbody></table>";});return html;}
+function buildStageTable(list){var html='<table class="ref-table stage-table"><thead><tr><th>分期</th><th>T</th><th>N</th><th>M</th></tr></thead><tbody>';list.forEach(function(r){html+='<tr><td class="stage-label">'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>';});html+="</tbody></table>";return html;}
+function renderRefTables(){var labels={gastric:"胃癌（Gastric Cancer）",liver:"肝细胞癌（HCC）",cervical:"宫颈癌（Cervical Cancer）",breast:"乳腺癌（Breast Cancer）",colorectal:"结直肠癌（Colorectal Cancer）"};["gastric","liver","cervical","breast","colorectal"].forEach(function(k){var d=DATA[k],html='<h3 style="font-size:15px;font-weight:700;margin-bottom:12px;">'+labels[k]+' — AJCC第8版</h3>';html+=buildTNMTables(d)+'<div style="margin-top:16px;">'+buildStageTable(d.stageList)+'</div>';$(k+"Ref").innerHTML=html;});}
+function displayResult(d,t,n,m,rk,sl){var fb=d.clinical["IV"]||d.clinical["IVA"]||d.clinical["IVB"]||"请参考最新临床指南。";var c=d.clinical[rk]||fb;resultBox.classList.add("show");resultContent.innerHTML='<div class="result-stage">'+sl+'</div><div class="result-tnm">'+t+" "+n+" "+m+" · "+d.name+'</div><div class="result-clinical"><strong>临床意义</strong><br>'+c+'</div>';}
+function switchCancer(type){currentCancer=type;var d=DATA[type];populateSelect(selT,d.t);populateSelect(selN,d.n);populateSelect(selM,d.m);selT.value="";selN.value="";selM.value="";descT.textContent="";descN.textContent="";descM.textContent="";resultBox.classList.remove("show");["gastricRef","liverRef","cervicalRef","breastRef","colorectalRef"].forEach(function(id){$(id).style.display=id===type+"Ref"?"block":"none";});tabBtns.forEach(function(b){b.classList.toggle("active",b.dataset.cancer===type);});}
+function evaluate(){var tV=selT.value,nV=selN.value,mV=selM.value,d=DATA[currentCancer];if(!tV||!nV||!mV){resultBox.classList.add("show");resultContent.innerHTML='<div class="result-invalid">请完整选择T、N、M分期后再进行评估。</div>';return;}var tO=d.t.find(function(o){return o.v===tV;}),nO=d.n.find(function(o){return o.v===nV;}),mO=d.m.find(function(o){return o.v===mV;});var tG=tO&&tO.grp?tO.grp:tV,nG=nO&&nO.grp?nO.grp:nV,mG=mO&&mO.grp?mO.grp:mV;if(tV==="Tx"||nV==="Nx"){resultBox.classList.add("show");resultContent.innerHTML='<div class="result-invalid">TNM信息不完整（Tx/Nx无法确定分期）。</div>';return;}if(tV==="T0"&&!(currentCancer==="breast"&&(nG==="N1"||nG==="N1mi"))){resultBox.classList.add("show");resultContent.innerHTML='<div class="result-invalid">T0无法确定分期（除乳腺癌T0+N+外）。</div>';return;}if(mG==="M1"){var iv=currentCancer==="cervical"||currentCancer==="liver"?"IVB":"IV";var lbl=currentCancer==="cervical"||currentCancer==="liver"?"ⅣB期":"Ⅳ期";displayResult(d,tV,nV,mV,iv,lbl);return;}if(currentCancer==="cervical"){if(tG==="T4"){displayResult(d,tV,nV,mV,"IVA","ⅣA期");return;}if(nG==="N1"){displayResult(d,tV,nV,mV,"IIIC1","ⅢC1期");return;}if(nG==="N2"){displayResult(d,tV,nV,mV,"IIIC2","ⅢC2期");return;}var m=d.stageMap[tG+"_"+nG+"_"+mG];if(m){displayResult(d,tV,nV,mV,m.roman,m.stage);return;}}if(currentCancer==="colorectal"){if(mG==="M1a"){displayResult(d,tV,nV,mV,"IVA","ⅣA期");return;}if(mG==="M1b"){displayResult(d,tV,nV,mV,"IVB","ⅣB期");return;}if(mG==="M1c"){displayResult(d,tV,nV,mV,"IVC","ⅣC期");return;}var m=d.stageMap[tG+"_"+nG+"_"+mG];if(m){displayResult(d,tV,nV,mV,m.roman,m.stage);return;}}if(currentCancer==="breast"){if(tG==="Tis"&&nG==="N0"){displayResult(d,tV,nV,mV,"0","0期");return;}if(nG==="N3"){displayResult(d,tV,nV,mV,"IIIC","ⅢC期");return;}if(tV==="T0"&&nG==="N1mi"){displayResult(d,tV,nV,mV,"IB","ⅠB期");return;}if(tV==="T0"&&nG==="N1"){displayResult(d,tV,nV,mV,"IIA","ⅡA期");return;}var m=d.stageMap[tG+"_"+nG+"_"+mG];if(m){displayResult(d,tV,nV,mV,m.roman,m.stage);return;}}if(currentCancer==="liver"){if(nG==="N1"){displayResult(d,tV,nV,mV,"IVA","ⅣA期");return;}var m=d.stageMap[tG+"_"+nG+"_"+mG];if(m){displayResult(d,tV,nV,mV,m.roman,m.stage);return;}}if(tV==="Tis"){displayResult(d,tV,nV,mV,"0","0期");return;}var m=d.stageMap[tG+"_"+nG+"_"+mG];if(m){displayResult(d,tV,nV,mV,m.roman,m.stage);return;}resultBox.classList.add("show");resultContent.innerHTML='<div class="result-invalid">当前组合('+tV+" "+nV+" "+mV+')未在标准分期表中找到对应条目。</div>';}
+selT.onchange=function(){updateDesc(selT,descT,DATA[currentCancer].t);};
+selN.onchange=function(){updateDesc(selN,descN,DATA[currentCancer].n);};
+selM.onchange=function(){updateDesc(selM,descM,DATA[currentCancer].m);};
+btnEval.onclick=evaluate;
+tabBtns.forEach(function(b){b.onclick=function(){switchCancer(b.dataset.cancer);};});
+var refVisible=true;
+toggleRef.onclick=function(){refVisible=!refVisible;refContent.style.display=refVisible?"block":"none";toggleRef.innerHTML='<span class="arrow '+(refVisible?"open":"")+'">&#9654;</span> '+(refVisible?"收起":"展开");};
+renderRefTables();
+switchCancer("gastric");
+</script>
+</body>
+</html>
